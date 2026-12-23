@@ -1,0 +1,15 @@
+Bill 101:
+  Person 1 pays 26
+  Person 2 pays 25
+  Person 3 pays 25
+  Person 4 pays 25
+Bill 2:
+  Person 1 pays 1
+  Person 2 pays 1
+  Person 3 pays 0
+  Person 4 pays 0
+Bill 100:
+  Person 1 pays 25
+  Person 2 pays 25
+  Person 3 pays 25
+  Person 4 pays 25

@@ -1,0 +1,3 @@
+# Keep line endings as LF on every system, so sample input and expected output
+# match byte for byte after a clone on Windows.
+* text=auto eol=lf

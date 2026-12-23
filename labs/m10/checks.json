@@ -1,0 +1,112 @@
+{
+  "checks": [
+    {
+      "id": "m10-build",
+      "describe": "The gear package builds",
+      "run": "D=\"$PWD/labs/.target/m10\"; cd \"${LAB_PKG:-labs/m10/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo build 2>&1; echo exit=$?",
+      "assert": {
+        "contains": "exit=0"
+      },
+      "hint": "Run cargo build inside your gear folder and read the first error."
+    },
+    {
+      "id": "m10-test-count",
+      "describe": "cargo test runs both tests and they pass",
+      "run": "D=\"$PWD/labs/.target/m10\"; cd \"${LAB_PKG:-labs/m10/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo test 2>&1; echo exit=$?",
+      "assert": {
+        "matches": "test result: ok\\. 2 passed"
+      },
+      "hint": "Write two tests: label_joins_id_and_name and rename_changes_the_item_in_place."
+    },
+    {
+      "id": "m10-test-exit",
+      "describe": "cargo test exits with status 0",
+      "run": "D=\"$PWD/labs/.target/m10\"; cd \"${LAB_PKG:-labs/m10/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo test >/dev/null 2>&1; echo exit=$?",
+      "assert": {
+        "contains": "exit=0"
+      },
+      "hint": "A passing test run ends with status 0."
+    },
+    {
+      "id": "m10-output",
+      "describe": "The register is listed, corrected in place and listed again, exactly as the page shows",
+      "run": "D=\"$PWD/labs/.target/m10\"; X=\"$PWD/labs/m10/expected/register.out\"; cd \"${LAB_PKG:-labs/m10/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo run -q 2>&1 | diff - \"$X\" && echo MATCH",
+      "assert": {
+        "contains": "MATCH"
+      },
+      "hint": "Expected: three labels, a count line, the correction heading, and the three labels again with item 3 spelled microphone."
+    },
+    {
+      "id": "m10-exit",
+      "describe": "The program ends with status 0",
+      "run": "D=\"$PWD/labs/.target/m10\"; cd \"${LAB_PKG:-labs/m10/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo run -q >/dev/null 2>&1; echo exit=$?",
+      "assert": {
+        "contains": "exit=0"
+      },
+      "hint": "A finished program returns 0."
+    },
+    {
+      "id": "m10-edition",
+      "describe": "The package uses edition 2024",
+      "run": "cd \"${LAB_PKG:-labs/m10/solution}\" && grep 'edition = \"2024\"' Cargo.toml",
+      "assert": {
+        "contains": "edition = \"2024\""
+      },
+      "hint": "Create the package with cargo new gear on the current toolchain."
+    },
+    {
+      "id": "m10-methods",
+      "describe": "Item has new, rename and label, with rename taking &mut self",
+      "run": "cd \"${LAB_PKG:-labs/m10/solution}\" && grep -E 'fn new\\(id: u32, name: &str\\) -> Item|fn rename\\(&mut self, name: &str\\)|fn label\\(&self\\) -> String' src/main.rs | wc -l",
+      "assert": {
+        "matches": "^\\s*3\\s*$"
+      },
+      "hint": "Use exactly these signatures: new(id: u32, name: &str) -> Item, rename(&mut self, name: &str), label(&self) -> String."
+    },
+    {
+      "id": "m10-starter-builds",
+      "describe": "The starter package builds",
+      "run": "D=\"$PWD/labs/.target/m10-starter\"; cd labs/m10/starter && CARGO_TARGET_DIR=\"$D\" cargo build 2>&1; echo exit=$?",
+      "assert": {
+        "contains": "exit=0"
+      },
+      "hint": "The starter is the plain cargo new gear program."
+    },
+    {
+      "id": "m10-broken-e0277",
+      "describe": "Printing an Item with {:?} before deriving Debug is refused with E0277",
+      "run": "cd labs && rustc --edition 2024 --error-format=json m10/broken/no_debug.rs -o /dev/null 2>&1",
+      "assert": {
+        "contains": "\"code\":\"E0277\""
+      },
+      "hint": "The error code for a type that lacks Debug is E0277."
+    },
+    {
+      "id": "m10-broken-e0596",
+      "describe": "Calling a &mut self method on a binding that is not mut is refused with E0596",
+      "run": "cd labs && rustc --edition 2024 --error-format=json m10/broken/rename_not_mut.rs -o /dev/null 2>&1",
+      "assert": {
+        "contains": "\"code\":\"E0596\""
+      },
+      "hint": "The error code is E0596; the repair is let mut."
+    },
+    {
+      "id": "m10-broken-e0502",
+      "describe": "Pushing to the vector while a reference to an element is still used is refused with E0502",
+      "run": "cd labs && rustc --edition 2024 --error-format=json m10/broken/push_while_borrowed.rs -o /dev/null 2>&1",
+      "assert": {
+        "contains": "\"code\":\"E0502\""
+      },
+      "hint": "The error code is E0502."
+    },
+    {
+      "id": "m10-dbg",
+      "describe": "Optional: dbg! prints the item before and after the rename",
+      "run": "cd labs && mkdir -p .target/m10/o && rustc --edition 2024 m10/optional/dbg_state.rs -o .target/m10/o/dbg_state 2>/dev/null && .target/m10/o/dbg_state 2>&1; echo exit=$?",
+      "assert": {
+        "matches": "microphne[\\s\\S]*microphone[\\s\\S]*exit=0"
+      },
+      "hint": "dbg! writes the value to standard error; run the program and read both blocks."
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "checks": [
+    {
+      "id": "m15-build",
+      "describe": "The poll package builds",
+      "run": "D=\"$PWD/labs/.target/m15-solution\"; cd \"${LAB_PKG:-labs/m15/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo build 2>&1; echo exit=$?",
+      "assert": { "contains": "exit=0" },
+      "hint": "Run cargo build inside your poll folder and read the first error."
+    },
+    {
+      "id": "m15-test",
+      "describe": "All fifteen tests pass",
+      "run": "D=\"$PWD/labs/.target/m15-solution\"; cd \"${LAB_PKG:-labs/m15/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo test 2>&1; echo exit=$?",
+      "assert": { "matches": "test result: ok\\. 15 passed" },
+      "hint": "cargo test should end with test result: ok. 15 passed."
+    },
+    {
+      "id": "m15-output",
+      "describe": "The ballot file report has not changed",
+      "run": "D=\"$PWD/labs/.target/m15-solution\"; R=\"$PWD/labs/m15\"; cd \"${LAB_PKG:-labs/m15/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo run -q -- \"$R/data/votes.txt\" 2>&1 | diff - \"$R/expected/votes.out\" && echo MATCH",
+      "assert": { "contains": "MATCH" },
+      "hint": "Expected: valid=3 unknown=1, then rust 2, then go 1."
+    },
+    {
+      "id": "m15-tie",
+      "describe": "The tie file lists go before rust, status 0",
+      "run": "D=\"$PWD/labs/.target/m15-solution\"; R=\"$PWD/labs/m15\"; cd \"${LAB_PKG:-labs/m15/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo run -q -- \"$R/data/tie.txt\" 2>&1 | diff - \"$R/expected/tie.out\" && echo MATCH; CARGO_TARGET_DIR=\"$D\" cargo run -q -- \"$R/data/tie.txt\" >/dev/null 2>&1; echo exit=$?",
+      "assert": { "matches": "MATCH\\nexit=0" },
+      "hint": "Equal counts are ordered by topic, so go comes before rust."
+    },
+    {
+      "id": "m15-empty",
+      "describe": "An empty file gives only the header, status 0",
+      "run": "D=\"$PWD/labs/.target/m15-solution\"; R=\"$PWD/labs/m15\"; cd \"${LAB_PKG:-labs/m15/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo run -q -- \"$R/data/empty.txt\" 2>&1 | diff - \"$R/expected/empty.out\" && echo MATCH; CARGO_TARGET_DIR=\"$D\" cargo run -q -- \"$R/data/empty.txt\" >/dev/null 2>&1; echo exit=$?",
+      "assert": { "matches": "MATCH\\nexit=0" },
+      "hint": "No votes is a normal result: header only, status 0."
+    },
+    {
+      "id": "m15-loans",
+      "describe": "The loan report renders through the same function",
+      "run": "D=\"$PWD/labs/.target/m15-solution\"; R=\"$PWD/labs/m15\"; cd \"${LAB_PKG:-labs/m15/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo run -q -- --loans 2>&1 | diff - \"$R/expected/loans.out\" && echo MATCH",
+      "assert": { "contains": "MATCH" },
+      "hint": "Expected: items=4 lends=9, then adapter 4, clicker 2, mic 2, tripod 1."
+    },
+    {
+      "id": "m15-missing",
+      "describe": "A missing file ends with status 1 and nothing on standard output",
+      "run": "D=\"$PWD/labs/.target/m15-solution\"; cd \"${LAB_PKG:-labs/m15/solution}\" && echo out=[$(CARGO_TARGET_DIR=\"$D\" cargo run -q -- no-such-votes.txt 2>/dev/null)]; CARGO_TARGET_DIR=\"$D\" cargo run -q -- no-such-votes.txt >/dev/null 2>&1; echo exit=$?",
+      "assert": { "matches": "out=\\[\\]\\nexit=1" },
+      "hint": "Keep the error path: message to standard error, status 1."
+    },
+    {
+      "id": "m15-usage",
+      "describe": "No file argument ends with status 2",
+      "run": "D=\"$PWD/labs/.target/m15-solution\"; cd \"${LAB_PKG:-labs/m15/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo run -q >/dev/null 2>&1; echo exit=$?",
+      "assert": { "contains": "exit=2" },
+      "hint": "A call without a file is a usage error: status 2."
+    },
+    {
+      "id": "m15-duplicates-gone",
+      "describe": "The two near-identical header functions are gone",
+      "run": "cd \"${LAB_PKG:-labs/m15/solution}\" && echo count=$(grep -c 'fn report(\\|fn loan_text(' src/main.rs src/loan_report.rs | grep -v ':0' | wc -l | tr -d ' ')",
+      "assert": { "contains": "count=0" },
+      "hint": "Delete report and loan_text once render does their work."
+    },
+    {
+      "id": "m15-edition",
+      "describe": "The package uses edition 2024",
+      "run": "cd \"${LAB_PKG:-labs/m15/solution}\" && grep 'edition = \"2024\"' Cargo.toml",
+      "assert": { "contains": "edition = \"2024\"" },
+      "hint": "Create the package with cargo new poll on the current toolchain."
+    },
+    {
+      "id": "m15-starter-seam",
+      "describe": "The starter is the m14 solution plus the supplied loan report",
+      "run": "diff -r -x target -x loan_report.rs labs/m14/solution labs/m15/starter && diff labs/m15/supplied/loan_report.rs labs/m15/starter/src/loan_report.rs && echo SAME",
+      "assert": { "contains": "SAME" },
+      "hint": "The starter is a copy of the previous solution."
+    },
+    {
+      "id": "m15-starter-tests",
+      "describe": "The starter still passes its thirteen tests",
+      "run": "D=\"$PWD/labs/.target/m15-starter\"; cd labs/m15/starter && CARGO_TARGET_DIR=\"$D\" cargo test 2>&1",
+      "assert": { "matches": "test result: ok\\. 13 passed" },
+      "hint": "The starter has the thirteen tests of the last module."
+    },
+    {
+      "id": "m15-broken-e0277",
+      "describe": "A type without the trait is refused with E0277",
+      "run": "cd labs && rustc --edition 2024 --error-format=json m15/broken/no_summary.rs -o /dev/null 2>&1",
+      "assert": { "contains": "\"code\":\"E0277\"" },
+      "hint": "Dice has no impl Summary, so the bound on render is not met."
+    },
+    {
+      "id": "m15-optional-plain",
+      "describe": "Optional: the trait and the plain function print the same line",
+      "run": "cd labs && mkdir -p .target/m15/o && rustc --edition 2024 m15/optional/with_trait.rs -o .target/m15/o/with_trait 2>&1 && rustc --edition 2024 m15/optional/plain.rs -o .target/m15/o/plain 2>&1 && .target/m15/o/with_trait && .target/m15/o/plain",
+      "assert": { "matches": "topic rust\\ntopic rust" },
+      "hint": "Both versions print topic rust."
+    },
+    {
+      "id": "m15-optional-enum",
+      "describe": "Optional: the enum version renders both reports",
+      "run": "cd labs && mkdir -p .target/m15/o && rustc --edition 2024 m15/optional/as_enum.rs -o .target/m15/o/as_enum 2>&1 && .target/m15/o/as_enum",
+      "assert": { "contains": "items=2 lends=6" },
+      "hint": "The Loan variant builds its title from the rows."
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "checks": [
+    {
+      "id": "m16-build",
+      "describe": "The feedback package builds",
+      "run": "D=\"$PWD/labs/.target/m16-solution\"; cd \"${LAB_PKG:-labs/m16/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo build 2>&1; echo exit=$?",
+      "assert": {
+        "contains": "exit=0"
+      },
+      "hint": "Run cargo build inside your feedback folder and read the first error."
+    },
+    {
+      "id": "m16-test",
+      "describe": "Eight unit tests in src/lib.rs pass",
+      "run": "D=\"$PWD/labs/.target/m16-solution\"; cd \"${LAB_PKG:-labs/m16/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo test 2>&1; echo exit=$?",
+      "assert": {
+        "matches": "test result: ok\\. 8 passed"
+      },
+      "hint": "cargo test should show at least eight passing tests, including the outline example, the empty input and the tie order."
+    },
+    {
+      "id": "m16-lib-exists",
+      "describe": "The pure functions live in src/lib.rs",
+      "run": "cd \"${LAB_PKG:-labs/m16/solution}\" && grep -c 'pub fn analyze\\|pub fn render' src/lib.rs",
+      "assert": {
+        "contains": "2"
+      },
+      "hint": "src/lib.rs needs pub fn analyze and pub fn render."
+    },
+    {
+      "id": "m16-output",
+      "describe": "Running with the sample file matches the page",
+      "run": "D=\"$PWD/labs/.target/m16-solution\"; cd \"${LAB_PKG:-labs/m16/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo run -q -- \"$OLDPWD/labs/m16/data/comments.txt\" 2>&1 | diff - \"$OLDPWD/labs/m16/expected/run.out\" && echo MATCH",
+      "assert": {
+        "contains": "MATCH"
+      },
+      "hint": "Expected: literal and file sections, each total=5 distinct=3 then labs 2, more 2, rust 1."
+    },
+    {
+      "id": "m16-exit-ok",
+      "describe": "A readable file ends with status 0",
+      "run": "D=\"$PWD/labs/.target/m16-solution\"; cd \"${LAB_PKG:-labs/m16/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo run -q -- \"$OLDPWD/labs/m16/data/comments.txt\" >/dev/null 2>&1; echo exit=$?",
+      "assert": {
+        "contains": "exit=0"
+      },
+      "hint": "A finished run returns 0."
+    },
+    {
+      "id": "m16-exit-missing",
+      "describe": "A missing file ends with status 1 and names the path",
+      "run": "D=\"$PWD/labs/.target/m16-solution\"; cd \"${LAB_PKG:-labs/m16/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo run -q -- no-such-file.txt 2>&1 >/dev/null; echo exit=$?",
+      "assert": {
+        "matches": "no-such-file\\.txt[^\\n]*\\nexit=1"
+      },
+      "hint": "Print feedback: <path>: <reason> on standard error and return ExitCode::from(1)."
+    },
+    {
+      "id": "m16-edition",
+      "describe": "The package uses edition 2024",
+      "run": "cd \"${LAB_PKG:-labs/m16/solution}\" && grep 'edition = \"2024\"' Cargo.toml",
+      "assert": {
+        "contains": "edition = \"2024\""
+      },
+      "hint": "Create the package with cargo new feedback on the current toolchain."
+    },
+    {
+      "id": "m16-no-deps",
+      "describe": "The core tool has no dependency",
+      "run": "cd \"${LAB_PKG:-labs/m16/solution}\" && grep -c 'name = ' Cargo.lock",
+      "assert": {
+        "matches": "^1\\s*$"
+      },
+      "hint": "Remove any crate you added in the sandbox from the feedback package."
+    },
+    {
+      "id": "m16-broken-e0603",
+      "describe": "Calling a function without pub from outside its module is refused with E0603",
+      "run": "cd labs && rustc --edition 2024 --error-format=json m16/broken/private_function.rs -o /dev/null 2>&1",
+      "assert": {
+        "contains": "\"code\":\"E0603\""
+      },
+      "hint": "The error code for a private item is E0603."
+    },
+    {
+      "id": "m16-modules",
+      "describe": "Optional: the three-module version passes its tests and prints the same report",
+      "run": "D=\"$PWD/labs/.target/m16-modules\"; X=\"$PWD/labs/m16/data/comments.txt\"; R=\"$PWD/labs/m16/expected/run.out\"; cd labs/m16/optional/modules && CARGO_TARGET_DIR=\"$D\" cargo test 2>&1 | grep -c \"test result: ok. 2 passed\" && CARGO_TARGET_DIR=\"$D\" cargo run -q -- \"$X\" | diff - \"$R\" && echo MATCH",
+      "assert": {
+        "contains": "MATCH"
+      },
+      "hint": "parsing, counting and rendering are three modules declared in lib.rs."
+    }
+  ]
+}

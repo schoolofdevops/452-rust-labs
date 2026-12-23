@@ -1,0 +1,76 @@
+{
+  "checks": [
+    {
+      "id": "m4-build",
+      "describe": "The split package builds",
+      "run": "D=\"$PWD/labs/.target/m4\"; cd \"${LAB_PKG:-labs/m4/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo build 2>&1; echo exit=$?",
+      "assert": {
+        "contains": "exit=0"
+      },
+      "hint": "Run cargo build inside your split folder and read the first error."
+    },
+    {
+      "id": "m4-test",
+      "describe": "cargo test runs and passes (no tests are written yet in this module)",
+      "run": "D=\"$PWD/labs/.target/m4\"; cd \"${LAB_PKG:-labs/m4/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo test 2>&1; echo exit=$?",
+      "assert": {
+        "contains": "exit=0"
+      },
+      "hint": "cargo test should end with test result: ok."
+    },
+    {
+      "id": "m4-output",
+      "describe": "The program prints the base share and the left-over unit exactly as the page shows",
+      "run": "D=\"$PWD/labs/.target/m4\"; X=\"$PWD/labs/m4/expected/split.out\"; cd \"${LAB_PKG:-labs/m4/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo run -q 2>&1 | diff - \"$X\" && echo MATCH",
+      "assert": {
+        "contains": "MATCH"
+      },
+      "hint": "Expected exactly: base share 25, left over 1"
+    },
+    {
+      "id": "m4-exit",
+      "describe": "The program ends with status 0",
+      "run": "D=\"$PWD/labs/.target/m4\"; cd \"${LAB_PKG:-labs/m4/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo run -q >/dev/null 2>&1; echo exit=$?",
+      "assert": {
+        "contains": "exit=0"
+      },
+      "hint": "A finished program returns 0."
+    },
+    {
+      "id": "m4-edition",
+      "describe": "The package uses edition 2024",
+      "run": "cd \"${LAB_PKG:-labs/m4/solution}\" && grep 'edition = \"2024\"' Cargo.toml",
+      "assert": {
+        "contains": "edition = \"2024\""
+      },
+      "hint": "Create the package with cargo new split on the current toolchain."
+    },
+    {
+      "id": "m4-broken-e0384",
+      "describe": "Assigning twice to a variable that is not mut is refused with E0384",
+      "run": "cd labs && rustc --edition 2024 --error-format=json m4/broken/reassign_immutable.rs -o /dev/null 2>&1",
+      "assert": {
+        "contains": "\"code\":\"E0384\""
+      },
+      "hint": "The error code for assigning twice to an immutable variable is E0384."
+    },
+    {
+      "id": "m4-overflow",
+      "describe": "Optional: adding one to a u8 holding 255 stops a debug build with status 101",
+      "run": "cd labs && mkdir -p .target/m4/o && rustc --edition 2024 m4/optional/overflow.rs -o .target/m4/o/overflow 2>&1 && .target/m4/o/overflow 2>&1; echo exit=$?",
+      "assert": {
+        "contains": "exit=101"
+      },
+      "hint": "Compile without -O: debug builds check overflow."
+    },
+    {
+      "id": "m4-floats",
+      "describe": "Optional: the floating-point total does not equal the bill",
+      "run": "cd labs && mkdir -p .target/m4/o && rustc --edition 2024 m4/optional/floats.rs -o .target/m4/o/floats 2>&1 && .target/m4/o/floats | diff - m4/expected/floats.out && echo MATCH",
+      "assert": {
+        "contains": "MATCH"
+      },
+      "hint": "Compare with the output printed on the page."
+    }
+  ]
+}

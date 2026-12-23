@@ -1,0 +1,148 @@
+{
+  "checks": [
+    {
+      "id": "m6-build",
+      "describe": "The split package builds",
+      "run": "D=\"$PWD/labs/.target/m6-solution\"; cd \"${LAB_PKG:-labs/m6/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo build 2>&1; echo exit=$?",
+      "assert": {
+        "contains": "exit=0"
+      },
+      "hint": "Run cargo build inside your split folder and read the first error."
+    },
+    {
+      "id": "m6-test",
+      "describe": "The four tests from the last module still pass",
+      "run": "D=\"$PWD/labs/.target/m6-solution\"; cd \"${LAB_PKG:-labs/m6/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo test 2>&1; echo exit=$?",
+      "assert": {
+        "matches": "test result: ok\\. 4 passed"
+      },
+      "hint": "cargo test should report 4 passed. Did the loop change share?"
+    },
+    {
+      "id": "m6-run-ordinary",
+      "describe": "Standard input from data/ordinary.in gives exactly expected/ordinary.out (101 among 4, then end-of-input)",
+      "run": "D=\"$PWD/labs/.target/m6-solution\"; R=\"$PWD/labs/m6\"; cd \"${LAB_PKG:-labs/m6/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo build -q 2>&1; \"$D/debug/split\" < \"$R/data/ordinary.in\" | diff - \"$R/expected/ordinary.out\" && echo MATCH",
+      "assert": {
+        "contains": "MATCH"
+      },
+      "hint": "Compare your output with expected/ordinary.out line by line, prompts included."
+    },
+    {
+      "id": "m6-run-two-of-five",
+      "describe": "Standard input from data/two-of-five.in gives exactly expected/two-of-five.out (2 units among 5 people)",
+      "run": "D=\"$PWD/labs/.target/m6-solution\"; R=\"$PWD/labs/m6\"; cd \"${LAB_PKG:-labs/m6/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo build -q 2>&1; \"$D/debug/split\" < \"$R/data/two-of-five.in\" | diff - \"$R/expected/two-of-five.out\" && echo MATCH",
+      "assert": {
+        "contains": "MATCH"
+      },
+      "hint": "Compare your output with expected/two-of-five.out line by line, prompts included."
+    },
+    {
+      "id": "m6-run-exact",
+      "describe": "Standard input from data/exact.in gives exactly expected/exact.out (an exact split, 100 among 4)",
+      "run": "D=\"$PWD/labs/.target/m6-solution\"; R=\"$PWD/labs/m6\"; cd \"${LAB_PKG:-labs/m6/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo build -q 2>&1; \"$D/debug/split\" < \"$R/data/exact.in\" | diff - \"$R/expected/exact.out\" && echo MATCH",
+      "assert": {
+        "contains": "MATCH"
+      },
+      "hint": "Compare your output with expected/exact.out line by line, prompts included."
+    },
+    {
+      "id": "m6-run-bad-input",
+      "describe": "Standard input from data/bad-input.in gives exactly expected/bad-input.out (a blank line, text and a zero-sized group, then retry)",
+      "run": "D=\"$PWD/labs/.target/m6-solution\"; R=\"$PWD/labs/m6\"; cd \"${LAB_PKG:-labs/m6/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo build -q 2>&1; \"$D/debug/split\" < \"$R/data/bad-input.in\" | diff - \"$R/expected/bad-input.out\" && echo MATCH",
+      "assert": {
+        "contains": "MATCH"
+      },
+      "hint": "Compare your output with expected/bad-input.out line by line, prompts included."
+    },
+    {
+      "id": "m6-run-stops-at-people",
+      "describe": "Standard input from data/stops-at-people.in gives exactly expected/stops-at-people.out (end-of-input at the People prompt)",
+      "run": "D=\"$PWD/labs/.target/m6-solution\"; R=\"$PWD/labs/m6\"; cd \"${LAB_PKG:-labs/m6/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo build -q 2>&1; \"$D/debug/split\" < \"$R/data/stops-at-people.in\" | diff - \"$R/expected/stops-at-people.out\" && echo MATCH",
+      "assert": {
+        "contains": "MATCH"
+      },
+      "hint": "Compare your output with expected/stops-at-people.out line by line, prompts included."
+    },
+    {
+      "id": "m6-run-empty",
+      "describe": "Standard input from data/empty.in gives exactly expected/empty.out (end-of-input at the first prompt)",
+      "run": "D=\"$PWD/labs/.target/m6-solution\"; R=\"$PWD/labs/m6\"; cd \"${LAB_PKG:-labs/m6/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo build -q 2>&1; \"$D/debug/split\" < \"$R/data/empty.in\" | diff - \"$R/expected/empty.out\" && echo MATCH",
+      "assert": {
+        "contains": "MATCH"
+      },
+      "hint": "Compare your output with expected/empty.out line by line, prompts included."
+    },
+    {
+      "id": "m6-run-two-bills",
+      "describe": "Standard input from data/two-bills.in gives exactly expected/two-bills.out (two bills in a row)",
+      "run": "D=\"$PWD/labs/.target/m6-solution\"; R=\"$PWD/labs/m6\"; cd \"${LAB_PKG:-labs/m6/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo build -q 2>&1; \"$D/debug/split\" < \"$R/data/two-bills.in\" | diff - \"$R/expected/two-bills.out\" && echo MATCH",
+      "assert": {
+        "contains": "MATCH"
+      },
+      "hint": "Compare your output with expected/two-bills.out line by line, prompts included."
+    },
+    {
+      "id": "m6-exit-end-of-input",
+      "describe": "End-of-input at a prompt ends the program with status 0, at every prompt",
+      "run": "D=\"$PWD/labs/.target/m6-solution\"; R=\"$PWD/labs/m6\"; cd \"${LAB_PKG:-labs/m6/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo build -q 2>&1; for f in empty stops-at-people ordinary bad-input; do \"$D/debug/split\" < \"$R/data/$f.in\" >/dev/null 2>&1; echo \"$f exit=$?\"; done",
+      "assert": {
+        "matches": "empty exit=0\\nstops-at-people exit=0\\nordinary exit=0\\nbad-input exit=0"
+      },
+      "hint": "End-of-input is not an error: return from main so the status is 0."
+    },
+    {
+      "id": "m6-no-panic",
+      "describe": "A typo, a negative number or an empty line never panics (no status 101)",
+      "run": "D=\"$PWD/labs/.target/m6-solution\"; R=\"$PWD/labs/m6\"; cd \"${LAB_PKG:-labs/m6/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo build -q 2>&1; \"$D/debug/split\" < \"$R/data/bad-input.in\" >/dev/null 2>&1; echo exit=$?",
+      "assert": {
+        "contains": "exit=0"
+      },
+      "hint": "Zero people must be caught before share is called."
+    },
+    {
+      "id": "m6-template",
+      "describe": "The supplied template is pasted into the solution unchanged",
+      "run": "cd labs/m6 && grep -c \"fn read_number\" supplied/read_number.rs solution/src/main.rs",
+      "assert": {
+        "matches": "supplied/read_number.rs:1\\nsolution/src/main.rs:1"
+      },
+      "hint": "Paste the whole template from supplied/read_number.rs above main."
+    },
+    {
+      "id": "m6-starter-is-m5",
+      "describe": "The starter is the M5 solution, byte for byte",
+      "run": "diff -r -x target labs/m5/solution labs/m6/starter && echo SAME",
+      "assert": {
+        "contains": "SAME"
+      },
+      "hint": "The starter must be the finished M5 package."
+    },
+    {
+      "id": "m6-optional-array",
+      "describe": "Optional: the array of example bills prints three bills",
+      "run": "D=\"$PWD/labs/.target/m6-array-bills\"; cd labs/m6/optional/array-bills && CARGO_TARGET_DIR=\"$D\" cargo run -q 2>&1 | diff - ../../expected/array-bills.out && echo MATCH",
+      "assert": {
+        "contains": "MATCH"
+      },
+      "hint": "Loop over the array with for bill in bills."
+    },
+    {
+      "id": "m6-optional-while",
+      "describe": "Optional: the while version behaves exactly like the loop version",
+      "run": "D=\"$PWD/labs/.target/m6-while-retry\"; cd labs/m6/optional/while-retry && CARGO_TARGET_DIR=\"$D\" cargo build -q 2>&1; \"$D/debug/split\" < ../../data/bad-input.in | diff - ../../expected/bad-input.out && echo MATCH",
+      "assert": {
+        "contains": "MATCH"
+      },
+      "hint": "The while loop must print the same retry messages."
+    },
+    {
+      "id": "m6-edition",
+      "describe": "The package uses edition 2024",
+      "run": "cd \"${LAB_PKG:-labs/m6/solution}\" && grep 'edition = \"2024\"' Cargo.toml",
+      "assert": {
+        "contains": "edition = \"2024\""
+      },
+      "hint": "Create the package with cargo new on the current toolchain."
+    }
+  ]
+}

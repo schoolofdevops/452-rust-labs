@@ -1,0 +1,121 @@
+{
+  "checks": [
+    {
+      "id": "m11-build",
+      "describe": "The gear package builds",
+      "run": "D=\"$PWD/labs/.target/m11-solution\"; cd \"${LAB_PKG:-labs/m11/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo build 2>&1; echo exit=$?",
+      "assert": {
+        "contains": "exit=0"
+      },
+      "hint": "Run cargo build inside your gear folder and read the first error."
+    },
+    {
+      "id": "m11-test-count",
+      "describe": "cargo test runs five tests and they pass",
+      "run": "D=\"$PWD/labs/.target/m11-solution\"; cd \"${LAB_PKG:-labs/m11/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo test 2>&1; echo exit=$?",
+      "assert": {
+        "matches": "test result: ok\\. 5 passed"
+      },
+      "hint": "Keep the two M10 tests and add find found, find not found and the status text of each variant."
+    },
+    {
+      "id": "m11-test-exit",
+      "describe": "cargo test exits with status 0",
+      "run": "D=\"$PWD/labs/.target/m11-solution\"; cd \"${LAB_PKG:-labs/m11/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo test >/dev/null 2>&1; echo exit=$?",
+      "assert": {
+        "contains": "exit=0"
+      },
+      "hint": "A passing test run ends with status 0."
+    },
+    {
+      "id": "m11-output",
+      "describe": "The register output matches the page",
+      "run": "D=\"$PWD/labs/.target/m11-solution\"; X=\"$PWD/labs/m11/expected/register.out\"; cd \"${LAB_PKG:-labs/m11/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo run -q 2>&1 | diff - \"$X\" && echo MATCH",
+      "assert": {
+        "contains": "MATCH"
+      },
+      "hint": "Expected: three labelled lines with statuses, the count line, then the lookup for 2 and for 9."
+    },
+    {
+      "id": "m11-exit",
+      "describe": "The program ends with status 0",
+      "run": "D=\"$PWD/labs/.target/m11-solution\"; cd \"${LAB_PKG:-labs/m11/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo run -q >/dev/null 2>&1; echo exit=$?",
+      "assert": {
+        "contains": "exit=0"
+      },
+      "hint": "A finished program returns 0."
+    },
+    {
+      "id": "m11-edition",
+      "describe": "The package uses edition 2024",
+      "run": "cd \"${LAB_PKG:-labs/m11/solution}\" && grep 'edition = \"2024\"' Cargo.toml",
+      "assert": {
+        "contains": "edition = \"2024\""
+      },
+      "hint": "Create the package with cargo new gear on the current toolchain."
+    },
+    {
+      "id": "m11-signatures",
+      "describe": "Status has three variants, and find takes a slice and returns an Option",
+      "run": "cd \"${LAB_PKG:-labs/m11/solution}\" && grep -E '^    (Available|OnLoan\\(String\\)|Maintenance),$|^fn find\\(items: &\\[Item\\], id: u32\\) -> Option<&Item>' src/main.rs | wc -l",
+      "assert": {
+        "matches": "^\\s*4\\s*$"
+      },
+      "hint": "Use exactly: enum Status { Available, OnLoan(String), Maintenance } and fn find(items: &[Item], id: u32) -> Option<&Item>."
+    },
+    {
+      "id": "m11-starter-builds",
+      "describe": "The starter package builds",
+      "run": "D=\"$PWD/labs/.target/m11-starter\"; cd labs/m11/starter && CARGO_TARGET_DIR=\"$D\" cargo build 2>&1; echo exit=$?",
+      "assert": {
+        "contains": "exit=0"
+      },
+      "hint": "The starter is the finished M10 program."
+    },
+    {
+      "id": "m11-broken-e0063",
+      "describe": "An Item built without its new status field is refused with E0063",
+      "run": "cd labs && rustc --edition 2024 --error-format=json m11/broken/missing_status.rs -o /dev/null 2>&1",
+      "assert": {
+        "contains": "\"code\":\"E0063\""
+      },
+      "hint": "The error code for a missing struct field is E0063."
+    },
+    {
+      "id": "m11-broken-e0004",
+      "describe": "A match with no arm for Maintenance is refused with E0004",
+      "run": "cd labs && rustc --edition 2024 --error-format=json m11/broken/missing_maintenance.rs -o /dev/null 2>&1",
+      "assert": {
+        "contains": "\"code\":\"E0004\""
+      },
+      "hint": "The error code for a non-exhaustive match is E0004."
+    },
+    {
+      "id": "m11-optional-iflet",
+      "describe": "Optional: if let and let ... else version runs",
+      "run": "cd labs && mkdir -p .target/m11/o && rustc --edition 2024 m11/optional/if_let_else.rs -o .target/m11/o/ile 2>/dev/null && .target/m11/o/ile 2>&1; echo exit=$?",
+      "assert": {
+        "matches": "Priya has it[\\s\\S]*no item with ID 9[\\s\\S]*exit=0"
+      },
+      "hint": "Item 2 is on loan to Priya; item 9 does not exist."
+    },
+    {
+      "id": "m11-optional-empty",
+      "describe": "Optional: the empty-name tests pass",
+      "run": "cd labs && mkdir -p .target/m11/o && rustc --edition 2024 --test m11/optional/empty_name.rs -o .target/m11/o/en 2>/dev/null && .target/m11/o/en 2>&1",
+      "assert": {
+        "matches": "test result: ok\\. 2 passed"
+      },
+      "hint": "Two tests: a blank name is refused, a real name is accepted."
+    },
+    {
+      "id": "m11-optional-impossible",
+      "describe": "Optional: the impossible state is refused at compile time",
+      "run": "cd labs && mkdir -p .target/m11/o && rustc --edition 2024 m11/optional/impossible_state.rs -o .target/m11/o/imp 2>&1; echo exit=$?",
+      "assert": {
+        "matches": "E0618[\\s\\S]*exit=1"
+      },
+      "hint": "Status::Available carries no name, so calling it with one is a compile error (E0618)."
+    }
+  ]
+}

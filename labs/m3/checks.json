@@ -1,0 +1,85 @@
+{
+  "checks": [
+    {
+      "id": "m3-build",
+      "describe": "The ticket package builds",
+      "run": "D=\"$PWD/labs/.target/m3-solution\"; cd \"${LAB_PKG:-labs/m3/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo build 2>&1; echo exit=$?",
+      "assert": {
+        "contains": "exit=0"
+      },
+      "hint": "Run cargo build inside your ticket folder and read the first error."
+    },
+    {
+      "id": "m3-output",
+      "describe": "cargo run prints exactly the line the page shows",
+      "run": "D=\"$PWD/labs/.target/m3-solution\"; X=\"$PWD/labs/m3/expected/run.out\"; cd \"${LAB_PKG:-labs/m3/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo run -q 2>&1 | diff - \"$X\" && echo MATCH",
+      "assert": {
+        "contains": "MATCH"
+      },
+      "hint": "Expected exactly: 4 seats cost 1000"
+    },
+    {
+      "id": "m3-direct-binary",
+      "describe": "The built executable runs on its own, outside Cargo, with status 0",
+      "run": "D=\"$PWD/labs/.target/m3-solution\"; cd \"${LAB_PKG:-labs/m3/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo build -q 2>&1; \"$D/debug/ticket\"; echo exit=$?",
+      "assert": {
+        "matches": "4 seats cost 1000\\nexit=0"
+      },
+      "hint": "Run cargo build first, then ./target/debug/ticket from the ticket folder."
+    },
+    {
+      "id": "m3-package-name",
+      "describe": "The package is named ticket and uses edition 2024",
+      "run": "cd \"${LAB_PKG:-labs/m3/solution}\" && grep -c 'name = \"ticket\"' Cargo.toml && grep 'edition = \"2024\"' Cargo.toml",
+      "assert": {
+        "contains": "edition = \"2024\""
+      },
+      "hint": "Create the package with cargo new ticket on the current stable toolchain."
+    },
+    {
+      "id": "m3-starter-is-m2-solution",
+      "describe": "The starter program is the program from the previous module, byte for byte",
+      "run": "cmp labs/m2/solution/main.rs labs/m3/starter/main.rs && echo SAME",
+      "assert": {
+        "contains": "SAME"
+      },
+      "hint": "Copy labs/m2/solution/main.rs to labs/m3/starter/main.rs."
+    },
+    {
+      "id": "m3-check-makes-no-executable",
+      "describe": "cargo check passes but leaves no executable behind",
+      "run": "D=\"$PWD/labs/.target/m3-check\"; rm -rf \"$D\"; mkdir -p \"$D\"; cp -R labs/m3/solution/Cargo.toml labs/m3/solution/Cargo.lock labs/m3/solution/src \"$D/\"; cd \"$D\" && cargo check -q 2>&1 && test ! -e target/debug/ticket && echo NO-EXE",
+      "assert": {
+        "contains": "NO-EXE"
+      },
+      "hint": "cargo check type-checks only. The executable appears after cargo build."
+    },
+    {
+      "id": "m3-stale-binary",
+      "describe": "After the source is edited, the old binary prints the old line until the next build",
+      "run": "D=\"$PWD/labs/.target/m3-stale\"; rm -rf \"$D\"; mkdir -p \"$D\"; cp -R labs/m3/solution/Cargo.toml labs/m3/solution/Cargo.lock labs/m3/solution/src \"$D/\"; cd \"$D\" && cargo build -q 2>&1; sed 's/let seats = 4;/let seats = 5;/' src/main.rs > src/main.new && mv src/main.new src/main.rs; echo OLD; ./target/debug/ticket; cargo check -q 2>&1; echo STILL-OLD; ./target/debug/ticket; cargo run -q 2>&1",
+      "assert": {
+        "matches": "OLD\\n4 seats cost 1000\\nSTILL-OLD\\n4 seats cost 1000\\n5 seats cost 1250"
+      },
+      "hint": "Only cargo build or cargo run replaces the executable. Editing the file or running cargo check does not."
+    },
+    {
+      "id": "m3-broken-e0277",
+      "describe": "Using the text \"250\" as the price stops the build with E0277",
+      "run": "cd labs && rustc --edition 2024 --error-format=json m3/broken/text_price.rs -o .target/m3-broken-out 2>&1",
+      "assert": {
+        "contains": "\"code\":\"E0277\""
+      },
+      "hint": "The price must be a text value: let price = \"250\";"
+    },
+    {
+      "id": "m3-rustc-alone",
+      "describe": "Optional: rustc alone builds the same source into an executable that prints the same line",
+      "run": "D=\"$PWD/labs/.target/m3-rustc\"; mkdir -p \"$D\"; cd labs && rustc --edition 2024 m3/solution/src/main.rs -o \"$D/ticket-alone\" 2>&1 && \"$D/ticket-alone\"",
+      "assert": {
+        "contains": "4 seats cost 1000"
+      },
+      "hint": "Run rustc on src/main.rs. Add --edition 2024 to match what Cargo does."
+    }
+  ]
+}

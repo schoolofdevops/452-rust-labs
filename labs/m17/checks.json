@@ -1,0 +1,139 @@
+{
+  "checks": [
+    {
+      "id": "m17-build",
+      "describe": "The feedback package builds",
+      "run": "D=\"$PWD/labs/.target/m17-solution\"; cd \"${LAB_PKG:-labs/m17/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo build 2>&1; echo exit=$?",
+      "assert": {
+        "contains": "exit=0"
+      },
+      "hint": "Run cargo build in your feedback folder and read the first error."
+    },
+    {
+      "id": "m17-unit-tests",
+      "describe": "Ten unit tests in src/lib.rs pass",
+      "run": "D=\"$PWD/labs/.target/m17-solution\"; cd \"${LAB_PKG:-labs/m17/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo test --lib 2>&1; echo exit=$?",
+      "assert": {
+        "matches": "test result: ok\\. 10 passed"
+      },
+      "hint": "The M16 tests, the rank test, and the three table tests should all pass."
+    },
+    {
+      "id": "m17-integration-tests",
+      "describe": "Integration tests in tests/cli.rs pass (3 on the core path, 5 with the optional section)",
+      "run": "D=\"$PWD/labs/.target/m17-solution\"; cd \"${LAB_PKG:-labs/m17/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo test --test cli 2>&1; echo exit=$?",
+      "assert": {
+        "matches": "test result: ok\\. [35] passed"
+      },
+      "hint": "tests/cli.rs checks standard output, error output and exit status of the real binary."
+    },
+    {
+      "id": "m17-output-top2",
+      "describe": "--top 2 prints the outline example",
+      "run": "D=\"$PWD/labs/.target/m17-solution\"; cd \"${LAB_PKG:-labs/m17/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo build -q 2>&1 && \"$D/debug/feedback\" \"$OLDPWD/labs/m17/data/comments.txt\" --top 2 | diff - \"$OLDPWD/labs/m17/expected/top2.out\" && echo MATCH",
+      "assert": {
+        "contains": "MATCH"
+      },
+      "hint": "Expected: total=5 distinct=3, labs 2, more 2."
+    },
+    {
+      "id": "m17-output-default",
+      "describe": "No --top prints up to five rows",
+      "run": "D=\"$PWD/labs/.target/m17-solution\"; cd \"${LAB_PKG:-labs/m17/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo build -q 2>&1 && \"$D/debug/feedback\" \"$OLDPWD/labs/m17/data/comments.txt\" | diff - \"$OLDPWD/labs/m17/expected/default.out\" && echo MATCH",
+      "assert": {
+        "contains": "MATCH"
+      },
+      "hint": "The default limit is 5."
+    },
+    {
+      "id": "m17-empty-file",
+      "describe": "An empty file is a successful run with no rows",
+      "run": "D=\"$PWD/labs/.target/m17-solution\"; cd \"${LAB_PKG:-labs/m17/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo build -q 2>&1 && \"$D/debug/feedback\" \"$OLDPWD/labs/m17/data/empty.txt\" | diff - \"$OLDPWD/labs/m17/expected/empty.out\" && echo MATCH",
+      "assert": {
+        "contains": "MATCH"
+      },
+      "hint": "Empty input is not an error: print total=0 distinct=0 and return 0."
+    },
+    {
+      "id": "m17-usage-status",
+      "describe": "--top 0 ends with status 2 and an empty standard output",
+      "run": "D=\"$PWD/labs/.target/m17-solution\"; cd \"${LAB_PKG:-labs/m17/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo build -q 2>&1 && \"$D/debug/feedback\" \"$OLDPWD/labs/m17/data/comments.txt\" --top 0 2>/dev/null; echo exit=$?",
+      "assert": {
+        "matches": "^exit=2\\s*$"
+      },
+      "hint": "A usage error goes to standard error and returns ExitCode::from(2)."
+    },
+    {
+      "id": "m17-usage-names-value",
+      "describe": "The usage message names the bad value",
+      "run": "D=\"$PWD/labs/.target/m17-solution\"; cd \"${LAB_PKG:-labs/m17/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo build -q 2>&1 && \"$D/debug/feedback\" \"$OLDPWD/labs/m17/data/comments.txt\" --top x 2>&1 >/dev/null",
+      "assert": {
+        "contains": "got x"
+      },
+      "hint": "Put the bad value in the message."
+    },
+    {
+      "id": "m17-no-path",
+      "describe": "No path is a usage error with a usage line",
+      "run": "D=\"$PWD/labs/.target/m17-solution\"; cd \"${LAB_PKG:-labs/m17/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo build -q 2>&1 && \"$D/debug/feedback\" 2>&1 >/dev/null; echo exit=$?",
+      "assert": {
+        "matches": "usage: feedback FILE \\[--top N\\]\\s*\\nexit=2"
+      },
+      "hint": "Print one usage line after the message and return 2."
+    },
+    {
+      "id": "m17-missing-file",
+      "describe": "A missing file ends with status 1 and names the path",
+      "run": "D=\"$PWD/labs/.target/m17-solution\"; cd \"${LAB_PKG:-labs/m17/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo build -q 2>&1 && \"$D/debug/feedback\" no-such-file.txt 2>&1 >/dev/null; echo exit=$?",
+      "assert": {
+        "matches": "no-such-file\\.txt[^\\n]*\\nexit=1"
+      },
+      "hint": "Print feedback: <path>: <reason> on standard error and return 1."
+    },
+    {
+      "id": "m17-invalid-utf8",
+      "describe": "Invalid UTF-8 ends with status 1 and names the path",
+      "run": "D=\"$PWD/labs/.target/m17-solution\"; cd \"${LAB_PKG:-labs/m17/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo build -q 2>&1 && F=\"$D/feedback-m17-check-bad.txt\"; printf \"f\\377o\" > \"$F\"; \"$D/debug/feedback\" \"$F\" 2>&1 >/dev/null; echo exit=$?; rm -f \"$F\"",
+      "assert": {
+        "matches": "feedback-m17-check-bad\\.txt[^\\n]*\\nexit=1"
+      },
+      "hint": "read_to_string fails on invalid UTF-8; treat it like a missing file."
+    },
+    {
+      "id": "m17-tie-rule",
+      "describe": "The tie rule is restored in rank",
+      "run": "D=\"$PWD/labs/.target/m17-solution\"; cd \"${LAB_PKG:-labs/m17/solution}\" && grep -c \"then_with\" src/lib.rs",
+      "assert": {
+        "matches": "^[1-9]\\s*$"
+      },
+      "hint": "rank must break equal counts with .then_with(|| a.0.cmp(&b.0))."
+    },
+    {
+      "id": "m17-starter-is-m16",
+      "describe": "The starter is the M16 solution plus an empty tests/cli.rs",
+      "run": "D=\"$PWD/labs/.target/m17-solution\"; diff -r -x target -x tests labs/m16/solution labs/m17/starter && test ! -s labs/m17/starter/tests/cli.rs && echo SAME",
+      "assert": {
+        "contains": "SAME"
+      },
+      "hint": "The starter folder must match the M16 solution."
+    },
+    {
+      "id": "m17-planted-bug",
+      "describe": "Optional: the planted bug panics with status 101 on one short line",
+      "run": "D=\"$PWD/labs/.target/m17-solution\"; P=\"$PWD/labs/m17/optional/planted-bug\"; W=\"$PWD/labs/m17/data/one-word.txt\"; cd \"$P\" && CARGO_TARGET_DIR=\"$PWD/../../../.target/m17-planted\" cargo run -q -- \"$W\" 2>&1; echo exit=$?",
+      "assert": {
+        "matches": "out of range for slice of length 1[\\s\\S]*exit=101"
+      },
+      "hint": "The planted render slices with [..top], which panics when top is larger than the row count."
+    },
+    {
+      "id": "m17-edition",
+      "describe": "Edition 2024 and no dependency",
+      "run": "D=\"$PWD/labs/.target/m17-solution\"; cd \"${LAB_PKG:-labs/m17/solution}\" && grep -c 'edition = \"2024\"' Cargo.toml && grep -c \"name = \" Cargo.lock",
+      "assert": {
+        "matches": "^1\\s*\\n1\\s*$"
+      },
+      "hint": "cargo new on the current toolchain writes edition 2024; add no crate."
+    }
+  ]
+}

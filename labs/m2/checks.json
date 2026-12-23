@@ -1,0 +1,46 @@
+{
+  "checks": [
+    {
+      "id": "m2-starter-output",
+      "describe": "The starting program prints 3 seats cost 750",
+      "run": "D=\"$PWD/labs/.target/m2\"; mkdir -p \"$D\"; cd labs && rustc --edition 2024 m2/starter/main.rs -o \"$D/starter\" 2>&1 && \"$D/starter\"",
+      "assert": { "contains": "3 seats cost 750" },
+      "hint": "The starting program is seats = 3, price = 250, total = seats * price."
+    },
+    {
+      "id": "m2-solution-output",
+      "describe": "After the edit, four seats cost 1000",
+      "run": "D=\"$PWD/labs/.target/m2\"; mkdir -p \"$D\"; cd labs && rustc --edition 2024 \"${LAB_FILE:-m2/solution/main.rs}\" -o \"$D/solution\" 2>&1 && \"$D/solution\"",
+      "assert": { "contains": "4 seats cost 1000" },
+      "hint": "Change let seats = 3; to let seats = 4; and keep the price at 250."
+    },
+    {
+      "id": "m2-type-mistake",
+      "describe": "Using the text \"250\" as the price stops the build with E0277",
+      "run": "D=\"$PWD/labs/.target/m2\"; mkdir -p \"$D\"; cd labs && rustc --edition 2024 --error-format=json m2/broken/text_price.rs -o \"$D/broken\" 2>&1",
+      "assert": { "contains": "\"code\":\"E0277\"" },
+      "hint": "The price must be a text value: let price = \"250\";"
+    },
+    {
+      "id": "m2-wrong-total",
+      "describe": "Addition in place of multiplication compiles and prints the wrong total, exit 0",
+      "run": "D=\"$PWD/labs/.target/m2\"; mkdir -p \"$D\"; cd labs && rustc --edition 2024 m2/optional/wrong_total.rs -o \"$D/wrong\" 2>&1 && \"$D/wrong\"; echo exit=$?",
+      "assert": { "matches": "4 seats cost 254[\\s\\S]*exit=0" },
+      "hint": "Change seats * price to seats + price. It compiles and prints 254."
+    },
+    {
+      "id": "m2-runtime-stop",
+      "describe": "The supplied parse line compiles and then stops at run time with status 101",
+      "run": "D=\"$PWD/labs/.target/m2\"; mkdir -p \"$D\"; cd labs && rustc --edition 2024 m2/supplied/runtime_stop.rs -o \"$D/runtime\" 2>&1 && \"$D/runtime\"; echo exit=$?",
+      "assert": { "matches": "InvalidDigit[\\s\\S]*exit=101" },
+      "hint": "The line is let price: u32 = \"two fifty\".parse().unwrap(); it compiles, then stops."
+    },
+    {
+      "id": "m2-fastpath-tests",
+      "describe": "The fast-path split package passes its 4 tests",
+      "run": "D=\"$PWD/labs/.target/m2\"; cd labs/m2/optional/fastpath && CARGO_TARGET_DIR=\"$D/fastpath\" cargo test 2>&1",
+      "assert": { "matches": "test result: ok\\. 4 passed" },
+      "hint": "Four tests: 101 among 4 gives (25, 1); shares add to 101; shares differ by at most one; zero people gives no shares."
+    }
+  ]
+}

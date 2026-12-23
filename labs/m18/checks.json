@@ -1,0 +1,193 @@
+{
+  "checks": [
+    {
+      "id": "m18-build",
+      "describe": "The feedback package builds",
+      "run": "D=\"$PWD/labs/.target/m18-solution\"; R=\"$PWD\"; cd \"${LAB_PKG:-labs/m18/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo build 2>&1; echo exit=$?",
+      "assert": {
+        "contains": "exit=0"
+      },
+      "hint": "Run cargo build in your feedback folder and read the first error."
+    },
+    {
+      "id": "m18-unit-tests",
+      "describe": "Ten unit tests pass",
+      "run": "D=\"$PWD/labs/.target/m18-solution\"; R=\"$PWD\"; cd \"${LAB_PKG:-labs/m18/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo test --lib 2>&1; echo exit=$?",
+      "assert": {
+        "matches": "test result: ok\\. 10 passed"
+      },
+      "hint": "The ten unit tests of the last lab should still pass."
+    },
+    {
+      "id": "m18-integration-tests",
+      "describe": "Five integration tests pass",
+      "run": "D=\"$PWD/labs/.target/m18-solution\"; R=\"$PWD\"; cd \"${LAB_PKG:-labs/m18/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo test --test cli 2>&1; echo exit=$?",
+      "assert": {
+        "matches": "test result: ok\\. 5 passed"
+      },
+      "hint": "tests/cli.rs checks standard output, error output and exit status."
+    },
+    {
+      "id": "m18-fmt",
+      "describe": "cargo fmt --check exits 0",
+      "run": "D=\"$PWD/labs/.target/m18-solution\"; R=\"$PWD\"; cd \"${LAB_PKG:-labs/m18/solution}\" && cargo fmt --check 2>&1; echo exit=$?",
+      "assert": {
+        "contains": "exit=0"
+      },
+      "hint": "Run cargo fmt, then run the check again."
+    },
+    {
+      "id": "m18-clippy",
+      "describe": "cargo clippy -- -D warnings exits 0",
+      "run": "D=\"$PWD/labs/.target/m18-solution\"; R=\"$PWD\"; cd \"${LAB_PKG:-labs/m18/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo clippy -- -D warnings 2>&1; echo exit=$?",
+      "assert": {
+        "contains": "exit=0"
+      },
+      "hint": "Read each warning, fix the code it points at, and run clippy again."
+    },
+    {
+      "id": "m18-clippy-all-targets",
+      "describe": "Clippy is also clean on the test code",
+      "run": "D=\"$PWD/labs/.target/m18-solution\"; R=\"$PWD\"; cd \"${LAB_PKG:-labs/m18/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo clippy --all-targets -- -D warnings 2>&1; echo exit=$?",
+      "assert": {
+        "contains": "exit=0"
+      },
+      "hint": "Give the long tuple types in the unit tests a type alias."
+    },
+    {
+      "id": "m18-doc-test",
+      "describe": "One documentation example runs as a test",
+      "run": "D=\"$PWD/labs/.target/m18-solution\"; R=\"$PWD\"; cd \"${LAB_PKG:-labs/m18/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo test --doc 2>&1; echo exit=$?",
+      "assert": {
+        "matches": "test result: ok\\. 1 passed"
+      },
+      "hint": "Put a fenced example in the /// comment above analyze and run cargo test --doc."
+    },
+    {
+      "id": "m18-output-top2",
+      "describe": "--top 2 prints the outline example",
+      "run": "D=\"$PWD/labs/.target/m18-solution\"; R=\"$PWD\"; cd \"${LAB_PKG:-labs/m18/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo build -q 2>&1 && \"$D/debug/feedback\" \"$R/labs/m18/data/comments.txt\" --top 2 | diff - \"$R/labs/m18/expected/top2.out\" && echo MATCH",
+      "assert": {
+        "contains": "MATCH"
+      },
+      "hint": "Expected: total=5 distinct=3, labs 2, more 2."
+    },
+    {
+      "id": "m18-output-default",
+      "describe": "No --top prints up to five rows",
+      "run": "D=\"$PWD/labs/.target/m18-solution\"; R=\"$PWD\"; cd \"${LAB_PKG:-labs/m18/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo build -q 2>&1 && \"$D/debug/feedback\" \"$R/labs/m18/data/comments.txt\" | diff - \"$R/labs/m18/expected/default.out\" && echo MATCH",
+      "assert": {
+        "contains": "MATCH"
+      },
+      "hint": "The default limit is 5."
+    },
+    {
+      "id": "m18-release-binary",
+      "describe": "The release binary, run from another folder, gives the outline example",
+      "run": "D=\"$PWD/labs/.target/m18-solution\"; R=\"$PWD\"; cd \"${LAB_PKG:-labs/m18/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo build --release -q 2>&1 && cd / && \"$D/release/feedback\" \"$R/labs/m18/data/comments.txt\" --top 2 | diff - \"$R/labs/m18/expected/top2.out\" && echo MATCH",
+      "assert": {
+        "contains": "MATCH"
+      },
+      "hint": "Build with cargo build --release and run target/release/feedback with the full path to comments.txt."
+    },
+    {
+      "id": "m18-empty-file",
+      "describe": "An empty file is a successful run with no rows",
+      "run": "D=\"$PWD/labs/.target/m18-solution\"; R=\"$PWD\"; cd \"${LAB_PKG:-labs/m18/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo build -q 2>&1 && \"$D/debug/feedback\" \"$R/labs/m18/data/empty.txt\" | diff - \"$R/labs/m18/expected/empty.out\" && echo MATCH",
+      "assert": {
+        "contains": "MATCH"
+      },
+      "hint": "Empty input is not an error."
+    },
+    {
+      "id": "m18-usage-status",
+      "describe": "--top 0 ends with status 2 and an empty standard output",
+      "run": "D=\"$PWD/labs/.target/m18-solution\"; R=\"$PWD\"; cd \"${LAB_PKG:-labs/m18/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo build -q 2>&1 && \"$D/debug/feedback\" \"$R/labs/m18/data/comments.txt\" --top 0 2>/dev/null; echo exit=$?",
+      "assert": {
+        "matches": "^exit=2\\s*$"
+      },
+      "hint": "A usage error goes to standard error and returns ExitCode::from(2)."
+    },
+    {
+      "id": "m18-no-path",
+      "describe": "No path is a usage error with a usage line",
+      "run": "D=\"$PWD/labs/.target/m18-solution\"; R=\"$PWD\"; cd \"${LAB_PKG:-labs/m18/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo build -q 2>&1 && \"$D/debug/feedback\" 2>&1 >/dev/null; echo exit=$?",
+      "assert": {
+        "matches": "usage: feedback FILE \\[--top N\\]\\s*\\nexit=2"
+      },
+      "hint": "Print one usage line after the message and return 2."
+    },
+    {
+      "id": "m18-missing-file",
+      "describe": "A missing file ends with status 1 and names the path",
+      "run": "D=\"$PWD/labs/.target/m18-solution\"; R=\"$PWD\"; cd \"${LAB_PKG:-labs/m18/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo build -q 2>&1 && \"$D/debug/feedback\" no-such-file.txt 2>&1 >/dev/null; echo exit=$?",
+      "assert": {
+        "matches": "no-such-file\\.txt[^\\n]*\\nexit=1"
+      },
+      "hint": "Print feedback: <path>: <reason> on standard error and return 1."
+    },
+    {
+      "id": "m18-invalid-utf8",
+      "describe": "Invalid UTF-8 ends with status 1 and names the path",
+      "run": "D=\"$PWD/labs/.target/m18-solution\"; R=\"$PWD\"; cd \"${LAB_PKG:-labs/m18/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo build -q 2>&1 && F=\"$D/feedback-m18-check-bad.txt\"; printf \"f\\377o\" > \"$F\"; \"$D/debug/feedback\" \"$F\" 2>&1 >/dev/null; echo exit=$?; rm -f \"$F\"",
+      "assert": {
+        "matches": "feedback-m18-check-bad\\.txt[^\\n]*\\nexit=1"
+      },
+      "hint": "read_to_string fails on invalid UTF-8; treat it like a missing file."
+    },
+    {
+      "id": "m18-readme",
+      "describe": "The README documents usage and input limits",
+      "run": "D=\"$PWD/labs/.target/m18-solution\"; R=\"$PWD\"; cd \"${LAB_PKG:-labs/m18/solution}\" && grep -c \"feedback FILE \\[--top N\\]\" README.md; grep -ci \"UTF-8\" README.md; grep -ci \"input limits\" README.md",
+      "assert": {
+        "matches": "^[1-9]\\s*\\n[1-9]\\s*\\n[1-9]\\s*$"
+      },
+      "hint": "README.md needs the usage line, an Input limits section, and the UTF-8 rule."
+    },
+    {
+      "id": "m18-package-list",
+      "describe": "The package holds source, lockfile, sample file and README",
+      "run": "D=\"$PWD/labs/.target/m18-solution\"; R=\"$PWD\"; cd \"${LAB_PKG:-labs/m18/solution}\" && cargo package --list --allow-dirty 2>/dev/null",
+      "assert": {
+        "matches": "Cargo\\.lock[\\s\\S]*README\\.md[\\s\\S]*comments\\.txt[\\s\\S]*src/lib\\.rs"
+      },
+      "hint": "Put comments.txt and README.md in the package folder, beside Cargo.toml."
+    },
+    {
+      "id": "m18-starter-is-m17",
+      "describe": "The starter is the M17 solution",
+      "run": "diff -r -x target labs/m17/solution labs/m18/starter && echo SAME",
+      "assert": {
+        "contains": "SAME"
+      },
+      "hint": "The starter folder must match the M17 solution."
+    },
+    {
+      "id": "m18-findings-fail-fmt",
+      "describe": "Optional: the prepared findings file fails cargo fmt --check",
+      "run": "D=\"$PWD/labs/.target/m18-solution\"; T=\"$PWD/labs/.target/m18-findings-tmp\"; rm -rf \"$T\"; mkdir -p \"$T\" && cp -R labs/m18/solution/Cargo.toml labs/m18/solution/Cargo.lock labs/m18/solution/src \"$T/\" && cp labs/m18/supplied/lib_with_findings.rs \"$T/src/lib.rs\" && cd \"$T\" && cargo fmt --check 2>&1 >/dev/null; echo exit=$?; CARGO_TARGET_DIR=\"$D\" cargo clippy -- -D warnings 2>&1 | grep -c \"length comparison to zero\\|only used to index\"; cd /; rm -rf \"$T\"",
+      "assert": {
+        "matches": "exit=1[\\s\\S]*\\n2\\s*$"
+      },
+      "hint": "supplied/lib_with_findings.rs has one badly formatted line and two Clippy findings."
+    },
+    {
+      "id": "m18-min-count-tests",
+      "describe": "Optional: the finished --min-count package passes its tests",
+      "run": "D=\"$PWD/labs/.target/m18-min-count\"; cd labs/m18/optional/min-count && CARGO_TARGET_DIR=\"$D\" cargo test --test cli 2>&1; echo exit=$?",
+      "assert": {
+        "matches": "test result: ok\\. 8 passed"
+      },
+      "hint": "Eight integration tests: the five from the last lab and three for --min-count."
+    },
+    {
+      "id": "m18-min-count-outline",
+      "describe": "Optional: --min-count 3 prints the header alone",
+      "run": "D=\"$PWD/labs/.target/m18-min-count\"; R=\"$PWD\"; cd labs/m18/optional/min-count && CARGO_TARGET_DIR=\"$D\" cargo build -q 2>&1 && \"$D/debug/feedback\" \"$R/labs/m18/data/comments.txt\" --min-count 3; echo exit=$?",
+      "assert": {
+        "matches": "^total=5 distinct=3\\nexit=0\\s*$"
+      },
+      "hint": "Filter rows by count before the limit; leave the totals alone."
+    }
+  ]
+}

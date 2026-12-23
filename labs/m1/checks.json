@@ -1,0 +1,25 @@
+{
+  "checks": [
+    {
+      "id": "m1-output",
+      "describe": "The demo program prints the ticket total",
+      "run": "D=\"$PWD/labs/.target/m1\"; mkdir -p \"$D\"; cd labs && rustc --edition 2024 \"${LAB_FILE:-m1/solution/main.rs}\" -o \"$D/ticket\" 2>&1 && \"$D/ticket\"",
+      "assert": { "contains": "3 seats cost 750" },
+      "hint": "Expected exactly: 3 seats cost 750"
+    },
+    {
+      "id": "m1-type-mistake",
+      "describe": "Using the text \"250\" as the price stops the build with E0277",
+      "run": "D=\"$PWD/labs/.target/m1\"; mkdir -p \"$D\"; cd labs && rustc --edition 2024 --error-format=json m1/broken/text_price.rs -o \"$D/broken\" 2>&1",
+      "assert": { "contains": "\"code\":\"E0277\"" },
+      "hint": "The price must be a text value, price = \"250\"."
+    },
+    {
+      "id": "m1-wrong-total",
+      "describe": "Addition in place of multiplication compiles and prints the wrong total",
+      "run": "D=\"$PWD/labs/.target/m1\"; mkdir -p \"$D\"; cd labs && rustc --edition 2024 m1/optional/wrong_total.rs -o \"$D/wrong\" 2>&1 && \"$D/wrong\"; echo exit=$?",
+      "assert": { "matches": "3 seats cost 253[\\s\\S]*exit=0" },
+      "hint": "Change seats * price to seats + price. It compiles and prints 253."
+    }
+  ]
+}

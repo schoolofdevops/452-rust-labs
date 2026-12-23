@@ -1,0 +1,85 @@
+{
+  "checks": [
+    {
+      "id": "m7-build",
+      "describe": "The checkin package builds",
+      "run": "D=\"$PWD/labs/.target/m7-solution\"; cd \"${LAB_PKG:-labs/m7/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo build 2>&1; echo exit=$?",
+      "assert": {
+        "contains": "exit=0"
+      },
+      "hint": "Run cargo build inside your checkin folder and read the first error."
+    },
+    {
+      "id": "m7-test",
+      "describe": "cargo test runs and passes (no tests are written yet in this module)",
+      "run": "D=\"$PWD/labs/.target/m7-solution\"; cd \"${LAB_PKG:-labs/m7/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo test 2>&1",
+      "assert": {
+        "matches": "test result: ok\\. 0 passed"
+      },
+      "hint": "cargo test should end with test result: ok."
+    },
+    {
+      "id": "m7-output",
+      "describe": "The program prints the ticket, the admission and the seat numbers exactly as the page shows",
+      "run": "D=\"$PWD/labs/.target/m7-solution\"; X=\"$PWD/labs/m7/expected/solution.out\"; cd \"${LAB_PKG:-labs/m7/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo run -q 2>&1 | diff - \"$X\" && echo MATCH",
+      "assert": {
+        "contains": "MATCH"
+      },
+      "hint": "Expected three lines: Ticket A17, Admitted A17, seat 12, next 12."
+    },
+    {
+      "id": "m7-exit",
+      "describe": "The program ends with status 0",
+      "run": "D=\"$PWD/labs/.target/m7-solution\"; cd \"${LAB_PKG:-labs/m7/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo run -q >/dev/null 2>&1; echo exit=$?",
+      "assert": {
+        "contains": "exit=0"
+      },
+      "hint": "A finished program returns 0."
+    },
+    {
+      "id": "m7-edition",
+      "describe": "The package uses edition 2024",
+      "run": "cd \"${LAB_PKG:-labs/m7/solution}\" && grep 'edition = \"2024\"' Cargo.toml",
+      "assert": {
+        "contains": "edition = \"2024\""
+      },
+      "hint": "Create the package with cargo new checkin on the current toolchain."
+    },
+    {
+      "id": "m7-broken-e0382",
+      "describe": "Using a String after it moved into a function is refused with E0382",
+      "run": "cd labs && rustc --edition 2024 --error-format=json m7/broken/use_after_move.rs -o /dev/null 2>&1",
+      "assert": {
+        "contains": "\"code\":\"E0382\""
+      },
+      "hint": "The error code for use of a moved value is E0382."
+    },
+    {
+      "id": "m7-broken-move-variable",
+      "describe": "Using a String after it moved to another variable is refused with E0382",
+      "run": "cd labs && rustc --edition 2024 --error-format=json m7/broken/move_to_variable.rs -o /dev/null 2>&1",
+      "assert": {
+        "contains": "\"code\":\"E0382\""
+      },
+      "hint": "Moving into another variable also gives E0382."
+    },
+    {
+      "id": "m7-heap-buffer",
+      "describe": "Optional: a move keeps the same heap pointer; a clone does not",
+      "run": "cd labs && mkdir -p .target/m7/o && rustc --edition 2024 m7/optional/heap_buffer.rs -o .target/m7/o/heap_buffer 2>&1 && echo lines=$(.target/m7/o/heap_buffer | grep -c -e 'same pointer: true' -e 'clone has the same pointer: false')",
+      "assert": {
+        "contains": "lines=2"
+      },
+      "hint": "The pointer after the move equals the pointer before; the clone's differs."
+    },
+    {
+      "id": "m7-drop-message",
+      "describe": "Optional: cleanup messages appear in the order the page shows",
+      "run": "cd labs && mkdir -p .target/m7/o && rustc --edition 2024 m7/optional/drop_message.rs -o .target/m7/o/drop_message 2>&1 && .target/m7/o/drop_message | diff - m7/expected/drop_message.out && echo MATCH",
+      "assert": {
+        "contains": "MATCH"
+      },
+      "hint": "A moved value is dropped inside the function; the other one at the end of main."
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "checks": [
+    {
+      "id": "m5-build",
+      "describe": "The split package builds",
+      "run": "D=\"$PWD/labs/.target/m5-solution\"; cd \"${LAB_PKG:-labs/m5/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo build 2>&1; echo exit=$?",
+      "assert": { "contains": "exit=0" },
+      "hint": "Run cargo build inside your split folder and read the first error."
+    },
+    {
+      "id": "m5-test",
+      "describe": "cargo test passes with the four tests of the lab",
+      "run": "D=\"$PWD/labs/.target/m5-solution\"; cd \"${LAB_PKG:-labs/m5/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo test 2>&1; echo exit=$?",
+      "assert": { "matches": "test result: ok\\. 4 passed" },
+      "hint": "Expected four tests: the extra unit, the last person, the sum, and the spread of at most one."
+    },
+    {
+      "id": "m5-test-exit",
+      "describe": "cargo test ends with status 0",
+      "run": "D=\"$PWD/labs/.target/m5-solution\"; cd \"${LAB_PKG:-labs/m5/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo test >/dev/null 2>&1; echo exit=$?",
+      "assert": { "contains": "exit=0" },
+      "hint": "A passing test run returns 0; a failing one returns 101."
+    },
+    {
+      "id": "m5-output",
+      "describe": "The program prints the four payments exactly as the page shows",
+      "run": "D=\"$PWD/labs/.target/m5-solution\"; X=\"$PWD/labs/m5/expected/split.out\"; cd \"${LAB_PKG:-labs/m5/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo run -q 2>&1 | diff - \"$X\" && echo MATCH",
+      "assert": { "contains": "MATCH" },
+      "hint": "Expected: Person 1 pays 26, then Person 2, 3 and 4 pay 25."
+    },
+    {
+      "id": "m5-exit",
+      "describe": "The program ends with status 0",
+      "run": "D=\"$PWD/labs/.target/m5-solution\"; cd \"${LAB_PKG:-labs/m5/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo run -q >/dev/null 2>&1; echo exit=$?",
+      "assert": { "contains": "exit=0" },
+      "hint": "A finished program returns 0."
+    },
+    {
+      "id": "m5-signatures",
+      "describe": "The two functions have the signatures of the course",
+      "run": "cd \"${LAB_PKG:-labs/m5/solution}\" && grep -c -e 'fn base_and_remainder(total: u32, people: u32) -> (u32, u32)' -e 'fn share(total: u32, people: u32, position: u32) -> u32' src/main.rs",
+      "assert": { "contains": "2" },
+      "hint": "Check the parameter names, their order and the return types."
+    },
+    {
+      "id": "m5-edition",
+      "describe": "The package uses edition 2024",
+      "run": "cd \"${LAB_PKG:-labs/m5/solution}\" && grep 'edition = \"2024\"' Cargo.toml",
+      "assert": { "contains": "edition = \"2024\"" },
+      "hint": "Create the package with cargo new split on the current toolchain."
+    },
+    {
+      "id": "m5-test-fails-without-rule",
+      "describe": "With the remainder rule removed, cargo test fails with status 101",
+      "run": "D=\"$PWD/labs/.target/m5-mutant\"; M=\"$D/pkg\"; rm -rf \"$M\"; mkdir -p \"$M\" && cp -R \"${LAB_PKG:-labs/m5/solution}/Cargo.toml\" \"${LAB_PKG:-labs/m5/solution}/Cargo.lock\" \"${LAB_PKG:-labs/m5/solution}/src\" \"$M\" && sed 's/if position < remainder { base + 1 } else { base }/base/' \"${LAB_PKG:-labs/m5/solution}/src/main.rs\" > \"$M/src/main.rs\" && cd \"$M\" && CARGO_TARGET_DIR=\"$D/t\" cargo test 2>&1; echo exit=$?",
+      "assert": { "contains": "exit=101" },
+      "hint": "The tests must fail when share ignores the remainder."
+    },
+    {
+      "id": "m5-starter-is-m4-solution",
+      "describe": "The starter is the finished program of module 4",
+      "run": "diff -r -x target labs/m4/solution labs/m5/starter && echo SAME",
+      "assert": { "contains": "SAME" },
+      "hint": "Start from the M4 solution without changes."
+    },
+    {
+      "id": "m5-broken-e0308",
+      "describe": "A function body that ends in a statement is refused with E0308",
+      "run": "cd labs && rustc --edition 2024 --error-format=json m5/broken/trailing_semicolon.rs -o /dev/null 2>&1",
+      "assert": { "contains": "\"code\":\"E0308\"" },
+      "hint": "The error code for a body that returns () where u32 is promised is E0308."
+    },
+    {
+      "id": "m5-optional-tests",
+      "describe": "Optional: six tests pass with the 2-among-5 and exact-split tests added",
+      "run": "D=\"$PWD/labs/.target/m5-optional\"; cd labs/m5/optional/more-tests && CARGO_TARGET_DIR=\"$D\" cargo test 2>&1; echo exit=$?",
+      "assert": { "matches": "test result: ok\\. 6 passed" },
+      "hint": "Add two tests: share(2, 5, ...) and share(100, 4, ...)."
+    }
+  ]
+}

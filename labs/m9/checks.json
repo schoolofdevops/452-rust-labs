@@ -1,0 +1,103 @@
+{
+  "checks": [
+    {
+      "id": "m9-build",
+      "describe": "The checkin package builds",
+      "run": "D=\"$PWD/labs/.target/m9-solution\"; cd \"${LAB_PKG:-labs/m9/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo build 2>&1; echo exit=$?",
+      "assert": {
+        "contains": "exit=0"
+      },
+      "hint": "Run cargo build inside your checkin folder and read the first error."
+    },
+    {
+      "id": "m9-test",
+      "describe": "cargo test runs and all seven tests pass",
+      "run": "D=\"$PWD/labs/.target/m9-solution\"; cd \"${LAB_PKG:-labs/m9/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo test 2>&1",
+      "assert": {
+        "matches": "test result: ok\\. 7 passed"
+      },
+      "hint": "Add the five new tests of the page and run cargo test."
+    },
+    {
+      "id": "m9-output",
+      "describe": "The program prints the badge names, the café counts and the admission as the page shows",
+      "run": "D=\"$PWD/labs/.target/m9-solution\"; X=\"$PWD/labs/m9/expected/solution.out\"; cd \"${LAB_PKG:-labs/m9/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo run -q 2>&1 | diff - \"$X\" && echo MATCH",
+      "assert": {
+        "contains": "MATCH"
+      },
+      "hint": "Compare your output with the page line by line."
+    },
+    {
+      "id": "m9-exit",
+      "describe": "The program ends with status 0",
+      "run": "D=\"$PWD/labs/.target/m9-solution\"; cd \"${LAB_PKG:-labs/m9/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo run -q >/dev/null 2>&1; echo exit=$?",
+      "assert": {
+        "contains": "exit=0"
+      },
+      "hint": "A finished program returns 0."
+    },
+    {
+      "id": "m9-edition",
+      "describe": "The package uses edition 2024",
+      "run": "cd \"${LAB_PKG:-labs/m9/solution}\" && grep 'edition = \"2024\"' Cargo.toml",
+      "assert": {
+        "contains": "edition = \"2024\""
+      },
+      "hint": "Create the package with cargo new checkin on the current toolchain."
+    },
+    {
+      "id": "m9-signature",
+      "describe": "first_word has the contract signature",
+      "run": "cd \"${LAB_PKG:-labs/m9/solution}\" && grep -c 'fn first_word(name: &str) -> &str' src/main.rs",
+      "assert": {
+        "matches": "^1$"
+      },
+      "hint": "Match the signature of the page exactly."
+    },
+    {
+      "id": "m9-split-whitespace",
+      "describe": "first_word uses split_whitespace, and the program has no clone",
+      "run": "cd \"${LAB_PKG:-labs/m9/solution}\" && echo split=$(grep -c split_whitespace src/main.rs) clones=$(grep -c clone src/main.rs)",
+      "assert": {
+        "contains": "split=1 clones=0"
+      },
+      "hint": "Use split_whitespace().next() and no clone."
+    },
+    {
+      "id": "m9-starter-seam",
+      "describe": "The starter is the M8 solution, byte for byte",
+      "run": "diff -r -x target labs/m8/solution labs/m9/starter && echo SAME",
+      "assert": {
+        "contains": "SAME"
+      },
+      "hint": "Start from the M8 solution."
+    },
+    {
+      "id": "m9-broken-e0515",
+      "describe": "Returning a reference to a local String is refused with E0515",
+      "run": "cd labs && rustc --edition 2024 --error-format=json m9/broken/return_local.rs -o /dev/null 2>&1",
+      "assert": {
+        "contains": "\"code\":\"E0515\""
+      },
+      "hint": "The error code here is E0515."
+    },
+    {
+      "id": "m9-broken-e0106",
+      "describe": "A two-input function with no lifetime is refused with E0106",
+      "run": "cd labs && rustc --edition 2024 --error-format=json m9/broken/missing_lifetime.rs -o /dev/null 2>&1",
+      "assert": {
+        "contains": "\"code\":\"E0106\""
+      },
+      "hint": "The error code here is E0106."
+    },
+    {
+      "id": "m9-opt-longer",
+      "describe": "Optional: the annotated longer function prints the longer name",
+      "run": "cd labs && mkdir -p .target/m9/o && rustc --edition 2024 m9/optional/longer.rs -o .target/m9/o/longer 2>&1 && .target/m9/o/longer",
+      "assert": {
+        "contains": "Zoë Brandt"
+      },
+      "hint": "Add a lifetime name after the function name and after each ampersand."
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "checks": [
+    {
+      "id": "m13-buffered",
+      "describe": "Optional: the buffered reader prints the same header",
+      "run": "cd labs && mkdir -p .target/m13/o && rustc --edition 2024 m13/optional/buffered.rs -o .target/m13/o/buffered 2>&1 && .target/m13/o/buffered m13/data/votes.txt 2>&1",
+      "assert": {
+        "contains": "valid=3 unknown=1"
+      },
+      "hint": "The buffered reader applies the same rules line by line."
+    },
+    {
+      "id": "m13-reason",
+      "describe": "Optional: the reason program says a missing file does not exist, with status 1",
+      "run": "cd labs && mkdir -p .target/m13/o && rustc --edition 2024 m13/optional/reason.rs -o .target/m13/o/reason 2>&1 && .target/m13/o/reason no-such-votes.txt 2>&1; echo exit=$?",
+      "assert": {
+        "matches": "does not exist\\nexit=1"
+      },
+      "hint": "A missing file is reported with its own message and status 1."
+    }
+  ]
+}

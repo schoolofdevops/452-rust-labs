@@ -1,0 +1,139 @@
+{
+  "checks": [
+    {
+      "id": "m14-build",
+      "describe": "The poll package builds",
+      "run": "D=\"$PWD/labs/.target/m14-solution\"; cd \"${LAB_PKG:-labs/m14/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo build 2>&1; echo exit=$?",
+      "assert": {
+        "contains": "exit=0"
+      },
+      "hint": "Run cargo build inside your poll folder and read the first error."
+    },
+    {
+      "id": "m14-test",
+      "describe": "All thirteen tests pass",
+      "run": "D=\"$PWD/labs/.target/m14-solution\"; cd \"${LAB_PKG:-labs/m14/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo test 2>&1; echo exit=$?",
+      "assert": {
+        "matches": "test result: ok\\. 13 passed"
+      },
+      "hint": "cargo test should end with test result: ok. 13 passed."
+    },
+    {
+      "id": "m14-output",
+      "describe": "The ballot file gives rust 2 then go 1",
+      "run": "D=\"$PWD/labs/.target/m14-solution\"; R=\"$PWD/labs/m14\"; cd \"${LAB_PKG:-labs/m14/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo run -q -- \"$R/data/votes.txt\" 2>&1 | diff - \"$R/expected/votes.out\" && echo MATCH",
+      "assert": {
+        "contains": "MATCH"
+      },
+      "hint": "Expected: valid=3 unknown=1, then rust 2, then go 1."
+    },
+    {
+      "id": "m14-tie",
+      "describe": "The tie file lists go before rust, status 0",
+      "run": "D=\"$PWD/labs/.target/m14-solution\"; R=\"$PWD/labs/m14\"; cd \"${LAB_PKG:-labs/m14/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo run -q -- \"$R/data/tie.txt\" 2>&1 | diff - \"$R/expected/tie.out\" && echo MATCH; CARGO_TARGET_DIR=\"$D\" cargo run -q -- \"$R/data/tie.txt\" >/dev/null 2>&1; echo exit=$?",
+      "assert": {
+        "matches": "MATCH\\nexit=0"
+      },
+      "hint": "Equal counts are ordered by topic, so go comes before rust."
+    },
+    {
+      "id": "m14-empty",
+      "describe": "An empty file gives valid=0 unknown=0 and status 0",
+      "run": "D=\"$PWD/labs/.target/m14-solution\"; R=\"$PWD/labs/m14\"; cd \"${LAB_PKG:-labs/m14/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo run -q -- \"$R/data/empty.txt\" 2>&1 | diff - \"$R/expected/empty.out\" && echo MATCH; CARGO_TARGET_DIR=\"$D\" cargo run -q -- \"$R/data/empty.txt\" >/dev/null 2>&1; echo exit=$?",
+      "assert": {
+        "matches": "MATCH\\nexit=0"
+      },
+      "hint": "No votes is a normal result: header only, status 0."
+    },
+    {
+      "id": "m14-same-every-run",
+      "describe": "Ten runs on the tie file print the same text",
+      "run": "D=\"$PWD/labs/.target/m14-solution\"; R=\"$PWD/labs/m14\"; cd \"${LAB_PKG:-labs/m14/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo build -q 2>&1; for i in 1 2 3 4 5 6 7 8 9 10; do CARGO_TARGET_DIR=\"$D\" cargo run -q -- \"$R/data/tie.txt\"; done | sort | uniq -c",
+      "assert": {
+        "matches": "10 go 2\\n\\s*10 rust 2"
+      },
+      "hint": "The output must not depend on map order: sort before printing."
+    },
+    {
+      "id": "m14-missing",
+      "describe": "A missing file ends with status 1 and the path in the message",
+      "run": "D=\"$PWD/labs/.target/m14-solution\"; cd \"${LAB_PKG:-labs/m14/solution}\" && echo out=[$(CARGO_TARGET_DIR=\"$D\" cargo run -q -- no-such-votes.txt 2>/dev/null)]; CARGO_TARGET_DIR=\"$D\" cargo run -q -- no-such-votes.txt >/dev/null 2>&1; echo exit=$?",
+      "assert": {
+        "matches": "out=\\[\\]\\nexit=1"
+      },
+      "hint": "Keep the m13 error path: message to standard error, status 1."
+    },
+    {
+      "id": "m14-usage",
+      "describe": "No file argument ends with status 2",
+      "run": "D=\"$PWD/labs/.target/m14-solution\"; cd \"${LAB_PKG:-labs/m14/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo run -q >/dev/null 2>&1; echo exit=$?",
+      "assert": {
+        "contains": "exit=2"
+      },
+      "hint": "A call without a file is a usage error: status 2."
+    },
+    {
+      "id": "m14-edition",
+      "describe": "The package uses edition 2024",
+      "run": "cd \"${LAB_PKG:-labs/m14/solution}\" && grep 'edition = \"2024\"' Cargo.toml",
+      "assert": {
+        "contains": "edition = \"2024\""
+      },
+      "hint": "Create the package with cargo new poll on the current toolchain."
+    },
+    {
+      "id": "m14-starter-seam",
+      "describe": "The starter is the m13 solution",
+      "run": "diff -r -x target labs/m13/solution labs/m14/starter && echo SAME",
+      "assert": {
+        "contains": "SAME"
+      },
+      "hint": "The starter is a copy of the previous solution."
+    },
+    {
+      "id": "m14-starter-tests",
+      "describe": "The starter still passes its seven tests",
+      "run": "D=\"$PWD/labs/.target/m14-starter\"; cd labs/m14/starter && CARGO_TARGET_DIR=\"$D\" cargo test 2>&1",
+      "assert": {
+        "matches": "test result: ok\\. 7 passed"
+      },
+      "hint": "The starter has the seven tests of the last module."
+    },
+    {
+      "id": "m14-broken-e0382",
+      "describe": "Using a vector after into_iter() is refused with E0382",
+      "run": "cd labs && rustc --edition 2024 --error-format=json m14/broken/into_iter_moved.rs -o /dev/null 2>&1",
+      "assert": {
+        "contains": "\"code\":\"E0382\""
+      },
+      "hint": "into_iter() takes the vector, so the name is moved."
+    },
+    {
+      "id": "m14-lazy",
+      "describe": "The pipeline does no work until collect",
+      "run": "D=\"$PWD/labs/.target/m14-solution\"; cd \"${LAB_PKG:-labs/m14/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo run -q --example lazy 2>&1",
+      "assert": {
+        "matches": "pipeline built\\nmeasuring rust\\nmeasuring go\\nmeasuring python\\ncollected"
+      },
+      "hint": "map runs only when collect asks for values."
+    },
+    {
+      "id": "m14-vectors",
+      "describe": "Optional: iter, iter_mut and into_iter on one vector",
+      "run": "cd labs && mkdir -p .target/m14/o && rustc --edition 2024 m14/optional/vectors.rs -o .target/m14/o/vectors 2>&1 && .target/m14/o/vectors 2>&1",
+      "assert": {
+        "contains": "after iter_mut: [\"rust!\", \"go!\"]"
+      },
+      "hint": "iter_mut changes in place; into_iter consumes."
+    },
+    {
+      "id": "m14-threshold",
+      "describe": "Optional: the closure uses the threshold",
+      "run": "cd labs && mkdir -p .target/m14/o && rustc --edition 2024 m14/optional/threshold.rs -o .target/m14/o/threshold 2>&1 && .target/m14/o/threshold 2>&1",
+      "assert": {
+        "contains": "[\"rust\", \"python\"]"
+      },
+      "hint": "The filter keeps counts at or above the threshold."
+    }
+  ]
+}

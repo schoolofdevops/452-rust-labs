@@ -1,0 +1,139 @@
+{
+  "checks": [
+    {
+      "id": "m8-build",
+      "describe": "The checkin package builds",
+      "run": "D=\"$PWD/labs/.target/m8-solution\"; cd \"${LAB_PKG:-labs/m8/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo build 2>&1; echo exit=$?",
+      "assert": {
+        "contains": "exit=0"
+      },
+      "hint": "Run cargo build inside your checkin folder and read the first error."
+    },
+    {
+      "id": "m8-test",
+      "describe": "cargo test runs and both tests pass",
+      "run": "D=\"$PWD/labs/.target/m8-solution\"; cd \"${LAB_PKG:-labs/m8/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo test 2>&1",
+      "assert": {
+        "matches": "test result: ok\\. 2 passed"
+      },
+      "hint": "Add the two tests of Part G and run cargo test."
+    },
+    {
+      "id": "m8-output",
+      "describe": "The program prints the typo, the fix and the admission exactly as the page shows",
+      "run": "D=\"$PWD/labs/.target/m8-solution\"; X=\"$PWD/labs/m8/expected/solution.out\"; cd \"${LAB_PKG:-labs/m8/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo run -q 2>&1 | diff - \"$X\" && echo MATCH",
+      "assert": {
+        "contains": "MATCH"
+      },
+      "hint": "Expected: Ticket A1, Ticket A17, Admitted A17."
+    },
+    {
+      "id": "m8-exit",
+      "describe": "The program ends with status 0",
+      "run": "D=\"$PWD/labs/.target/m8-solution\"; cd \"${LAB_PKG:-labs/m8/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo run -q >/dev/null 2>&1; echo exit=$?",
+      "assert": {
+        "contains": "exit=0"
+      },
+      "hint": "A finished program returns 0."
+    },
+    {
+      "id": "m8-edition",
+      "describe": "The package uses edition 2024",
+      "run": "cd \"${LAB_PKG:-labs/m8/solution}\" && grep 'edition = \"2024\"' Cargo.toml",
+      "assert": {
+        "contains": "edition = \"2024\""
+      },
+      "hint": "Create the package with cargo new checkin on the current toolchain."
+    },
+    {
+      "id": "m8-no-clone",
+      "describe": "The finished program has no clone call",
+      "run": "cd \"${LAB_PKG:-labs/m8/solution}\" && echo clones=$(grep -c 'clone' src/main.rs)",
+      "assert": {
+        "contains": "clones=0"
+      },
+      "hint": "Pass &pass to display and move the order of lines instead of cloning."
+    },
+    {
+      "id": "m8-signatures",
+      "describe": "display, correct and redeem have the contract signatures",
+      "run": "cd \"${LAB_PKG:-labs/m8/solution}\" && grep -c -e 'fn display(ticket: &str)' -e 'fn correct(ticket: &mut String, addition: &str)' -e 'fn redeem(ticket: String)' src/main.rs",
+      "assert": {
+        "matches": "^3$"
+      },
+      "hint": "Match the three signatures of the page exactly."
+    },
+    {
+      "id": "m8-starter-seam",
+      "describe": "The starter is the M7 solution, byte for byte",
+      "run": "diff -r -x target labs/m7/solution labs/m8/starter && echo SAME",
+      "assert": {
+        "contains": "SAME"
+      },
+      "hint": "Start from the M7 solution."
+    },
+    {
+      "id": "m8-broken-e0382",
+      "describe": "Displaying after redeem moved the ticket is refused with E0382",
+      "run": "cd labs && rustc --edition 2024 --error-format=json m8/broken/display_after_redeem.rs -o /dev/null 2>&1",
+      "assert": {
+        "contains": "\"code\":\"E0382\""
+      },
+      "hint": "The error code here is E0382."
+    },
+    {
+      "id": "m8-broken-second-redeem",
+      "describe": "A second redeem is refused with E0382",
+      "run": "cd labs && rustc --edition 2024 --error-format=json m8/broken/second_redeem.rs -o /dev/null 2>&1",
+      "assert": {
+        "contains": "\"code\":\"E0382\""
+      },
+      "hint": "The error code here is E0382."
+    },
+    {
+      "id": "m8-broken-e0502",
+      "describe": "An edit while a view is still used later is refused with E0502",
+      "run": "cd labs && rustc --edition 2024 --error-format=json m8/broken/shared_then_mut.rs -o /dev/null 2>&1",
+      "assert": {
+        "contains": "\"code\":\"E0502\""
+      },
+      "hint": "The error code here is E0502."
+    },
+    {
+      "id": "m8-broken-e0499",
+      "describe": "Two exclusive borrows alive together are refused with E0499",
+      "run": "cd labs && rustc --edition 2024 --error-format=json m8/broken/two_mutable.rs -o /dev/null 2>&1",
+      "assert": {
+        "contains": "\"code\":\"E0499\""
+      },
+      "hint": "The error code here is E0499."
+    },
+    {
+      "id": "m8-broken-e0596",
+      "describe": "Borrowing mutably from a binding without mut is refused with E0596",
+      "run": "cd labs && rustc --edition 2024 --error-format=json m8/broken/not_mut.rs -o /dev/null 2>&1",
+      "assert": {
+        "contains": "\"code\":\"E0596\""
+      },
+      "hint": "The error code here is E0596."
+    },
+    {
+      "id": "m8-opt-transfer",
+      "describe": "Optional: the transfer challenge prints what the page shows",
+      "run": "cd labs && mkdir -p .target/m8/o && rustc --edition 2024 m8/optional/transfer.rs -o .target/m8/o/transfer 2>&1 && .target/m8/o/transfer | diff - m8/expected/transfer.out && echo MATCH",
+      "assert": {
+        "contains": "MATCH"
+      },
+      "hint": "Compare your output with the page line by line."
+    },
+    {
+      "id": "m8-opt-clone",
+      "describe": "Optional: the clone-everywhere program admits the ticket twice",
+      "run": "cd labs && mkdir -p .target/m8/o && rustc --edition 2024 m8/optional/clone_everywhere.rs -o .target/m8/o/clone_everywhere 2>&1 && .target/m8/o/clone_everywhere | diff - m8/expected/clone_everywhere.out && echo MATCH",
+      "assert": {
+        "contains": "MATCH"
+      },
+      "hint": "Compare your output with the page line by line."
+    }
+  ]
+}

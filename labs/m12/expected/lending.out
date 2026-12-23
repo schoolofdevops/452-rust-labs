@@ -1,0 +1,11 @@
+lend 2 to Priya: done
+lend 2 to Tomas: refused, item 2 is not available for this
+lend 9 to Priya: refused, no item with ID 9
+lend 3 to nobody: refused, a borrower name is required
+lend 1 to Priya: refused, item 1 is not available for this
+return 2: done
+lend 2 to Tomas: done
+#1 Handheld microphone: in maintenance
+#2 HDMI adapter: on loan to Tomas
+#3 Clip-on microphone: available
+#2 HDMI adapter: on loan to Tomas

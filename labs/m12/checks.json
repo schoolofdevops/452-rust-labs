@@ -1,0 +1,121 @@
+{
+  "checks": [
+    {
+      "id": "m12-build",
+      "describe": "The gear package builds",
+      "run": "D=\"$PWD/labs/.target/m12-solution\"; cd \"${LAB_PKG:-labs/m12/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo build 2>&1; echo exit=$?",
+      "hint": "Run cargo build inside your gear folder and read the first error.",
+      "assert": {
+        "contains": "exit=0"
+      }
+    },
+    {
+      "id": "m12-test-count",
+      "describe": "cargo test runs eleven tests and they pass",
+      "run": "D=\"$PWD/labs/.target/m12-solution\"; cd \"${LAB_PKG:-labs/m12/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo test 2>&1; echo exit=$?",
+      "hint": "Keep the five tests from the last lab and add the six lending tests.",
+      "assert": {
+        "matches": "test result: ok\\. 11 passed"
+      }
+    },
+    {
+      "id": "m12-test-exit",
+      "describe": "cargo test exits with status 0",
+      "run": "D=\"$PWD/labs/.target/m12-solution\"; cd \"${LAB_PKG:-labs/m12/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo test >/dev/null 2>&1; echo exit=$?",
+      "hint": "A passing test run ends with status 0.",
+      "assert": {
+        "contains": "exit=0"
+      }
+    },
+    {
+      "id": "m12-output",
+      "describe": "The lending run matches the page",
+      "run": "D=\"$PWD/labs/.target/m12-solution\"; X=\"$PWD/labs/m12/expected/lending.out\"; cd \"${LAB_PKG:-labs/m12/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo run -q 2>&1 | diff - \"$X\" && echo MATCH",
+      "hint": "Expected: seven lines of results, three labelled lines, then the lookup for 2.",
+      "assert": {
+        "contains": "MATCH"
+      }
+    },
+    {
+      "id": "m12-exit",
+      "describe": "The program ends with status 0",
+      "run": "D=\"$PWD/labs/.target/m12-solution\"; cd \"${LAB_PKG:-labs/m12/solution}\" && CARGO_TARGET_DIR=\"$D\" cargo run -q >/dev/null 2>&1; echo exit=$?",
+      "hint": "A rejected loan is printed, not a crash: main ends normally.",
+      "assert": {
+        "contains": "exit=0"
+      }
+    },
+    {
+      "id": "m12-signatures",
+      "describe": "LoanError has three variants and lend and give_back return Result",
+      "run": "cd \"${LAB_PKG:-labs/m12/solution}\" && grep -E \"^    (UnknownItem\\(u32\\)|EmptyName|Unavailable\\(u32\\)),$|^fn lend\\(items: &mut \\[Item\\], id: u32, borrower: &str\\) -> Result<\\(\\), LoanError>|^fn give_back\\(items: &mut \\[Item\\], id: u32\\) -> Result<\\(\\), LoanError>\" src/main.rs | wc -l",
+      "hint": "Use exactly the enum and the two signatures from the lab.",
+      "assert": {
+        "matches": "^\\s*5\\s*$"
+      }
+    },
+    {
+      "id": "m12-edition",
+      "describe": "The package uses edition 2024",
+      "run": "cd \"${LAB_PKG:-labs/m12/solution}\" && grep 'edition = \"2024\"' Cargo.toml",
+      "hint": "Create the package with cargo new gear on the current toolchain.",
+      "assert": {
+        "contains": "edition = \"2024\""
+      }
+    },
+    {
+      "id": "m12-starter-builds",
+      "describe": "The starter package builds",
+      "run": "D=\"$PWD/labs/.target/m12-starter\"; cd labs/m12/starter && CARGO_TARGET_DIR=\"$D\" cargo build 2>&1; echo exit=$?",
+      "hint": "The starter is the finished program from the last lab.",
+      "assert": {
+        "contains": "exit=0"
+      }
+    },
+    {
+      "id": "m12-starter-is-m11",
+      "describe": "The starter is the finished program of the last lab",
+      "run": "diff -r labs/m11/solution/src labs/m12/starter/src && diff labs/m11/solution/Cargo.toml labs/m12/starter/Cargo.toml && echo SAME",
+      "hint": "Copy labs/m11/solution to start.",
+      "assert": {
+        "contains": "SAME"
+      }
+    },
+    {
+      "id": "m12-broken-e0277",
+      "describe": "A question mark in main is refused with E0277",
+      "run": "cd labs && rustc --edition 2024 --error-format=json m12/broken/question_in_main.rs -o /dev/null 2>&1",
+      "hint": "The error code for ? in a function that returns nothing is E0277.",
+      "assert": {
+        "contains": "\"code\":\"E0277\""
+      }
+    },
+    {
+      "id": "m12-optional-parser",
+      "describe": "Optional: the Result-based parser tells a number, invalid text and end-of-input apart",
+      "run": "D=\"$PWD/labs/.target/m12-opt\"; cd labs/m12/optional/read_number_result && printf \"7\\nabc\\n\" | CARGO_TARGET_DIR=\"$D\" cargo run -q 2>&1",
+      "hint": "Valid number prints Got N, invalid text asks again, end-of-input stops the loop.",
+      "assert": {
+        "matches": "Got 7\\nNumber: Please enter a whole number\\."
+      }
+    },
+    {
+      "id": "m12-optional-unwrap",
+      "describe": "Optional: unwrap on a rejected loan panics with status 101",
+      "run": "D=\"$PWD/labs/.target/m12-opt\"; cd labs/m12/optional/panic_demo && CARGO_TARGET_DIR=\"$D\" cargo run -q -- unwrap 2>&1; echo exit=$?",
+      "hint": "A taught panic: unwrap on an Err stops the program with status 101.",
+      "assert": {
+        "matches": "Result::unwrap\\(\\)` on an `Err` value: UnknownItem\\(9\\)(.|\\n)*exit=101"
+      }
+    },
+    {
+      "id": "m12-p4-solution",
+      "describe": "Project 4 solution passes its tests",
+      "run": "D=\"$PWD/labs/.target/p4-gear\"; cd labs/projects/p4-gear/solution && CARGO_TARGET_DIR=\"$D\" cargo test 2>&1",
+      "hint": "The project solution is a copy of the module solution.",
+      "assert": {
+        "matches": "test result: ok\\. 11 passed"
+      }
+    }
+  ]
+}

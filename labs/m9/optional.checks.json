@@ -1,0 +1,22 @@
+{
+  "checks": [
+    {
+      "id": "m9-opt-panic",
+      "describe": "Optional: slicing inside é panics with status 101",
+      "run": "cd labs && mkdir -p .target/m9/o && rustc --edition 2024 m9/optional/slice_panic.rs -o .target/m9/o/sp 2>&1 && .target/m9/o/sp 2>&1; echo exit=$?",
+      "assert": {
+        "contains": "exit=101"
+      },
+      "hint": "The cut at byte 4 lands inside é, so the program stops with 101."
+    },
+    {
+      "id": "m9-opt-panic-message",
+      "describe": "Optional: the panic message names the character boundary",
+      "run": "cd labs && mkdir -p .target/m9/o && rustc --edition 2024 m9/optional/slice_panic.rs -o .target/m9/o/sp 2>&1 && .target/m9/o/sp 2>&1",
+      "assert": {
+        "contains": "char boundary"
+      },
+      "hint": "Cut at byte 4 of café so the cut lands inside é."
+    }
+  ]
+}
